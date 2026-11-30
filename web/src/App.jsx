@@ -1,23 +1,3 @@
-// The problem: A contact book that saves name, surname and phone in MySQL,
-// but if the name already exists, we need to ask if the phone should go to that contact.
-
-// The plan: App keeps the contacts in state and talks to the API (api.js).
-// Before creating a contact, we ask the API for contacts with the same name.
-// If there's anyone, a popup (DuplicatePopup) lets the user choose what to do.
-
-// The Pseudocode:
-// 1. When the page opens, load every contact from the API and save it in state
-// 2. User fills the form and submits
-// 3. Ask the API for contacts with that same name
-// 4. Nobody? Create the contact right away
-// 5. Found someone? Open the popup with them:
-//    - picked one of them -> add the new phone to that contact
-//    - said no -> create a brand new contact anyway
-//    - canceled -> nothing is saved, the form keeps the data
-// 6. After any change, load the contacts again, so the screen matches the database
-// 7. The sidebar switches between all contacts and the ones with many phones,
-//    and the search box on the top filters the list while typing
-
 import { useEffect, useRef, useState } from "react";
 import Sidebar from "./components/Sidebar";
 import TopBar from "./components/TopBar";
@@ -32,8 +12,6 @@ import {
 } from "./api";
 
 const emptyForm = { nome: "", sobrenome: "", telefone: "" };
-
-// The texts of each page of the sidebar
 const pages = {
   all: {
     title: "Contatos",
@@ -50,10 +28,8 @@ const pages = {
   },
 };
 
-// Same width where the CSS turns the sidebar into a drawer
 const phoneScreen = "(max-width: 800px)";
 
-// Lowercase and without accents, so "joao" finds "João"
 function searchNormalizer(text) {
   return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
@@ -61,16 +37,13 @@ function searchNormalizer(text) {
 function App() {
   const [contacts, setContacts] = useState([]);
   const [formData, setFormData] = useState(emptyForm);
-  // Contacts with the same name, the popup shows up when this isn't empty
   const [duplicates, setDuplicates] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState({ text: "", type: "" });
-  // Changing the key makes React build a fresh form, cleaning the red error marks too
   const [formKey, setFormKey] = useState(0);
   const [view, setView] = useState("all");
   const [search, setSearch] = useState("");
-  // Starts open on the computer and closed on the phone
   const [isSidebarOpen, setIsSidebarOpen] = useState(
     () => !window.matchMedia(phoneScreen).matches,
   );
@@ -87,12 +60,10 @@ function App() {
     }
   }
 
-  // Step 1
   useEffect(() => {
     loadContacts();
   }, []);
 
-  // Pressing "/" anywhere jumps to the search box (unless the user is typing in a field)
   useEffect(() => {
     function handleKeyDown(event) {
       const isTyping = ["INPUT", "TEXTAREA"].includes(event.target.tagName);
@@ -112,7 +83,6 @@ function App() {
     setFormData((oldData) => ({ ...oldData, [name]: value }));
   }
 
-  // After saving: clean the form, show the message and reload from the database (step 6)
   async function finishSave(message) {
     setFormData(emptyForm);
     setFormKey((oldKey) => oldKey + 1);
@@ -120,7 +90,6 @@ function App() {
     await loadContacts();
   }
 
-  // Steps 2 to 5
   async function handleSubmit(event) {
     event.preventDefault();
     setIsSaving(true);
@@ -143,9 +112,7 @@ function App() {
     }
   }
 
-  // The popup answer: an idContato, "new", "cancel" or "" (Esc / clicked outside)
   async function handlePopupAnswer(answer) {
-    // Saving the chosen one before cleaning the list
     const chosen = duplicates.find(
       (contact) => contact.idContato === Number(answer),
     );
@@ -177,9 +144,6 @@ function App() {
     }
   }
 
-  // Step 7: sidebar and search
-
-  // On the phone the sidebar covers the page, so it closes after a click
   function closeSidebarOnPhone() {
     if (window.matchMedia(phoneScreen).matches) {
       setIsSidebarOpen(false);
@@ -237,8 +201,6 @@ function App() {
         onViewChange={handleViewChange}
         onNewContact={handleNewContact}
       />
-
-      {/* Dark layer behind the sidebar on the phone, clicking it closes the sidebar */}
       {isSidebarOpen && (
         <button
           id="sidebarBackdrop"
@@ -275,8 +237,6 @@ function App() {
             isSaving={isSaving}
             nameInputRef={nameInputRef}
           />
-          {/* Outside the form on purpose: the form is rebuilt after saving,
-              and role="status" only gets read if it was already on the page */}
           <p id="feedbackText" className={feedback.type} role="status">
             {feedback.text}
           </p>

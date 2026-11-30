@@ -1,16 +1,3 @@
-// The problem: The React app needs a way to read and write contacts in MySQL,
-// and it also needs to know if a name already exists before saving a new contact.
-
-// The plan: An Express API with a few REST endpoints, talking to MySQL through a
-// connection pool. Phones live in their own table, so one contact can have many.
-
-// The Pseudocode:
-// 1. GET /contatos sends every contact with its phones grouped
-//    (with ?nome=Ana it only sends the contacts named Ana, that's the duplicate check)
-// 2. POST /contatos creates a new contact together with its first phone
-// 3. POST /contatos/:idContato/telefones adds one more phone to a contact that already exists
-
-// required basic lines
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
@@ -21,18 +8,12 @@ const PORT = process.env.PORT || 8000;
 
 app.use(cors());
 app.use(express.json());
-
-// Same rule as the input in the form: numbers, spaces, ( ) + and -, from 8 to 20 characters
 const phonePattern = /^[\d\s()+-]{8,20}$/;
 
-// Basic Functions
-
-// Trims everything, so " Ana " and "Ana" count as the same name
 function inputCleaner(value) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-// MySQL gives us one row per phone, so we glue the phones of the same contact together
 function contactGrouper(rows) {
   const contactMap = new Map();
 
@@ -46,7 +27,6 @@ function contactGrouper(rows) {
       });
     }
 
-    // The LEFT JOIN brings null when the contact has no phone, so we skip it
     if (row.idTelefone !== null) {
       contactMap.get(row.idContato).telefones.push({
         idTelefone: row.idTelefone,
@@ -59,7 +39,10 @@ function contactGrouper(rows) {
 }
 
 // REST endpoints
-
+// GET /contatos sends every contact with its phones grouped
+//    (with ?nome=Ana it only sends the contacts named Ana, that's the duplicate check)
+// POST /contatos creates a new contact together with its first phone
+// POST /contatos/:idContato/telefones adds one more phone to a contact that already exists
 app.get("/contatos", async (req, res) => {
   const nome = inputCleaner(req.query.nome);
   const params = [];
@@ -69,8 +52,6 @@ app.get("/contatos", async (req, res) => {
     FROM contatos c
     LEFT JOIN telefones t ON t.idContato = c.idContato`;
 
-  // If a name was sent, we only want the contacts with that same name.
-  // MySQL compares ignoring upper/lower case, so "ana" finds "Ana" too
   if (nome) {
     sql += " WHERE c.nome = ?";
     params.push(nome);
@@ -110,9 +91,6 @@ app.post("/contatos", async (req, res) => {
   if (!phonePattern.test(cleanTelefone)) {
     return res.status(400).json({ error: "Esse telefone não parece válido." });
   }
-
-  // A transaction, so we never end up with a contact without its phone
-  // if something breaks in the middle of the two INSERTs
   let connection;
 
   try {
@@ -169,14 +147,12 @@ app.post("/contatos/:idContato/telefones", async (req, res) => {
       idContato,
     });
   } catch (error) {
-    // The UNIQUE (idContato, numero) blocks the same phone twice in the same contact
     if (error.code === "ER_DUP_ENTRY") {
       return res
         .status(409)
         .json({ error: "Esse telefone já está salvo nesse contato." });
     }
 
-    // The FOREIGN KEY fails when the contact doesn't exist (maybe it was deleted)
     if (error.code === "ER_NO_REFERENCED_ROW_2") {
       return res.status(404).json({ error: "Esse contato não existe mais." });
     }

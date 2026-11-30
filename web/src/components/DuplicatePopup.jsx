@@ -3,21 +3,15 @@ import { ChevronRight } from "lucide-react";
 import Avatar from "./Avatar";
 import { iconProps } from "./iconProps";
 
-// Native <dialog> opened with showModal(): the browser gives us the dark backdrop,
-// Esc to close and keeps the focus inside the popup, all for free
 function DuplicatePopup({ nome, telefone, duplicates, onAnswer }) {
   const dialogRef = useRef(null);
 
   useEffect(() => {
-    // The "if" is because StrictMode runs this twice while developing
     if (!dialogRef.current.open) {
       dialogRef.current.showModal();
     }
   }, []);
 
-  // Every way of closing the popup ends up here.
-  // The returnValue says which button was clicked: an idContato, "new" or "cancel".
-  // Esc or clicking outside leaves it empty, so we count it as cancel
   function handleClose() {
     const answer = dialogRef.current.returnValue;
     dialogRef.current.returnValue = "";
@@ -39,7 +33,6 @@ function DuplicatePopup({ nome, telefone, duplicates, onAnswer }) {
         contatos?
       </p>
 
-      {/* method="dialog" closes the popup and puts the button value in returnValue */}
       <form method="dialog">
         <ul className="optionList">
           {duplicates.map((contact) => (

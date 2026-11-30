@@ -1,7 +1,6 @@
 import { Phone, Sparkles, UserPlus, Users } from "lucide-react";
 import { iconProps } from "./iconProps";
 
-// The pages of the sidebar, each one shows the list with a different filter
 const viewItems = [
   { id: "all", label: "Contatos", icon: Users },
   { id: "multiPhone", label: "Vários telefones", icon: Phone },

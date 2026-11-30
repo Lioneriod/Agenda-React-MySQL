@@ -1,4 +1,3 @@
-// Round avatar with the initials. The color comes from the id, so it never changes
 function Avatar({ contact }) {
   const initials =
     `${contact.nome[0]}${contact.sobrenome?.[0] ?? ""}`.toUpperCase();
