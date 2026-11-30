@@ -4,7 +4,6 @@ function phoneCounter(total) {
   return total === 1 ? "1 telefone" : `${total} telefones`;
 }
 
-// A table with every contact, and all the phones of the same person grouped in one row
 function ContactList({ title, contacts, isLoading, emptyMessage }) {
   let content;
 
@@ -14,7 +13,6 @@ function ContactList({ title, contacts, isLoading, emptyMessage }) {
     content = <p className="emptyText">{emptyMessage}</p>;
   } else {
     content = (
-      // The wrapper lets the table scroll sideways on tiny screens, instead of the page
       <div className="tableWrapper">
         <table className="contactTable">
           <thead>
@@ -42,7 +40,6 @@ function ContactList({ title, contacts, isLoading, emptyMessage }) {
                   <ul className="phoneList">
                     {contact.telefones.map((telefone) => (
                       <li key={telefone.idTelefone}>
-                        {/* tel: makes the number clickable on the phone */}
                         <a
                           href={`tel:${telefone.numero.replace(/[^\d+]/g, "")}`}
                         >

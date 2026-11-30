@@ -1,7 +1,5 @@
-// Every talk with the API lives here, so the components don't need to know any URL
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-// Does the fetch, and if the API answers with an error, throws it with the message
 async function requester(path, options = {}) {
   let response;
 
@@ -11,7 +9,6 @@ async function requester(path, options = {}) {
       ...options,
     });
   } catch {
-    // fetch only fails like this when the API is off (or the URL is wrong)
     throw new Error("Não consegui falar com a API. Ela tá rodando?");
   }
 

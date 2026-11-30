@@ -1,7 +1,6 @@
 import { CircleAlert } from "lucide-react";
 import { iconProps } from "./iconProps";
 
-// Starts every error message, so the error isn't shown only by the red color
 function ErrorStart() {
   return (
     <>
@@ -11,7 +10,6 @@ function ErrorStart() {
   );
 }
 
-// The form only shows the fields, the App is the one keeping the data (controlled inputs)
 function ContactForm({ formData, onChange, onSubmit, isSaving, nameInputRef }) {
   return (
     <form id="contactForm" onSubmit={onSubmit}>
@@ -52,7 +50,6 @@ function ContactForm({ formData, onChange, onSubmit, isSaving, nameInputRef }) {
       </div>
 
       <div className="field">
-        {/* The hint stays above the input, so the keyboard on the phone doesn't cover it */}
         <div className="labelRow">
           <label htmlFor="telefone">Telefone</label>
           <span id="telefoneHint" className="hint">

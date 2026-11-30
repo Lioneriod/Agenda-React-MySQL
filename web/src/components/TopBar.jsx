@@ -31,7 +31,6 @@ function TopBar({
         </ol>
       </nav>
 
-      {/* Clicking anywhere in the box focuses the input, because it's all one label */}
       <label id="searchBox">
         <Search {...iconProps} size={15} />
         <span className="visuallyHidden">Buscar contato</span>
