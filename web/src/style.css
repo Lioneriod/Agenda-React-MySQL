@@ -1,0 +1,525 @@
+/* Reset time! */
+/* http://meyerweb.com/eric/tools/css/reset/
+	v2.0 | 20110126
+	License: none (public domain)
+*/
+html, body, div, span, applet, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, embed,
+figure, figcaption, footer, header, hgroup,
+menu, nav, output, ruby, section, summary,
+time, mark, audio, video {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-size: 100%;
+	font: inherit;
+	vertical-align: baseline;
+}
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure,
+footer, header, hgroup, menu, nav, section {
+	display: block;
+}
+body {
+	line-height: 1;
+}
+ol, ul {
+	list-style: none;
+}
+blockquote, q {
+	quotes: none;
+}
+blockquote:before, blockquote:after,
+q:before, q:after {
+	content: '';
+	content: none;
+}
+table {
+	border-collapse: collapse;
+	border-spacing: 0;
+}
+
+/* Me stuff */
+:root{
+	--background-color: #1a0b1a;
+	--card-color: #2a1029;
+	--card-hover-color: #3a1438;
+	--input-color: #1f0a1e;
+	--border-color: #5c1f57;
+	--primary-color: #fde8f8;
+	--muted-color: #d6a8cd;
+	--impact-color: #ff3dd5;
+	--secondary-color: #c2179f;
+	--soft-color: #ff9be9;
+	--error-color: #ff6b8b;
+	--primary-font: 'Fredoka', 'Trebuchet MS', sans-serif;
+	--title-font: 'Cherry Bomb One', 'Times New Roman', Times, serif;
+}
+
+*,
+*::before,
+*::after{
+	box-sizing: border-box;
+}
+
+body{
+	min-height: 100vh;
+	line-height: 1.4;
+	color: var(--primary-color);
+	font-family: var(--primary-font);
+	background-color: var(--background-color);
+	/* Two magenta glows in the corners, so the background isn't just flat */
+	background-image:
+		radial-gradient(circle at 10% 0%, #4a1046 0%, transparent 45%),
+		radial-gradient(circle at 90% 100%, #3a0d3a 0%, transparent 40%);
+	background-attachment: fixed;
+}
+
+/* Inputs and buttons don't take the font from the body by default */
+button,
+input{
+	font: inherit;
+	color: inherit;
+}
+
+strong{
+	font-weight: 600;
+}
+
+#root{
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	min-height: 100vh;
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 0 16px;
+}
+
+/* Header */
+#header{
+	padding: 40px 0 32px;
+	text-align: center;
+	opacity: 0;
+	animation: fadeIn 0.6s forwards;
+}
+
+.title{
+	font-family: var(--title-font);
+	font-size: 3.5em;
+	color: var(--impact-color);
+	text-shadow: 4px 4px 0 var(--border-color);
+}
+
+.subtitle{
+	color: var(--muted-color);
+	font-size: 1.1em;
+}
+
+.sectionTitle{
+	margin-bottom: 4px;
+	font-family: var(--title-font);
+	font-size: 1.8em;
+	color: var(--soft-color);
+}
+
+.counter{
+	font-family: var(--primary-font);
+	font-size: 0.6em;
+	color: var(--muted-color);
+}
+
+.hint{
+	display: block;
+	color: var(--muted-color);
+	font-size: 0.9em;
+}
+
+/* Main grid: form on the left, contacts on the right */
+#content{
+	display: grid;
+	grid-template-columns: 360px 1fr;
+	grid-template-areas: "lefter righter";
+	gap: 32px;
+	align-items: start;
+}
+
+/* Left side */
+#lefter{
+	grid-area: lefter;
+	/* Sticky so the form follows the scroll when the list gets big */
+	position: sticky;
+	top: 24px;
+	opacity: 0;
+	animation: fadeIn 0.6s 0.3s forwards;
+}
+
+#contactForm{
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 28px;
+	border: 2px solid var(--border-color);
+	border-radius: 24px;
+	background-color: var(--card-color);
+	box-shadow: 6px 6px 6px -3px rgba(0, 0, 0, 0.9);
+}
+
+/* Only the hint right under the title, the one inside the field keeps its space */
+#contactForm > .hint{
+	margin-top: -12px;
+}
+
+.field{
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+label{
+	font-weight: 500;
+	color: var(--soft-color);
+}
+
+input{
+	padding: 10px 14px;
+	border: 2px solid var(--border-color);
+	border-radius: 12px;
+	background-color: var(--input-color);
+	outline: none;
+	transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus-visible{
+	border-color: var(--impact-color);
+	box-shadow: 0 0 0 3px rgba(255, 61, 213, 0.3);
+}
+
+/* The red only shows up after the user leaves the field (or tries to submit) */
+input:user-invalid{
+	border-color: var(--error-color);
+}
+
+.errorMsg{
+	display: none;
+	color: var(--error-color);
+	font-size: 0.9em;
+}
+
+input:user-invalid + .errorMsg{
+	display: block;
+}
+
+#saveButton{
+	margin-top: 8px;
+	padding: 12px;
+	border: none;
+	border-radius: 30px;
+	background-color: var(--secondary-color);
+	color: #ffffff;
+	font-weight: 600;
+	font-size: 1.1em;
+	cursor: pointer;
+	box-shadow: 6px 6px 6px -3px rgba(0, 0, 0, 0.9);
+	transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+#saveButton:disabled{
+	opacity: 0.6;
+	cursor: wait;
+}
+
+#feedbackText{
+	min-height: 1.4em;
+	margin-top: 16px;
+	text-align: center;
+	color: var(--muted-color);
+}
+
+#feedbackText.success{
+	color: var(--soft-color);
+}
+
+#feedbackText.error{
+	color: var(--error-color);
+}
+
+/* Right side */
+#righter{
+	grid-area: righter;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	opacity: 0;
+	animation: fadeIn 0.6s 0.6s forwards;
+}
+
+.emptyText{
+	padding: 32px;
+	border: 2px dashed var(--border-color);
+	border-radius: 24px;
+	text-align: center;
+	color: var(--muted-color);
+}
+
+#contactGrid{
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	grid-auto-rows: max-content;
+	gap: 16px;
+}
+
+.contactCard{
+	display: grid;
+	grid-template-columns: 48px 1fr;
+	gap: 12px;
+	padding: 16px;
+	border: 2px solid var(--border-color);
+	border-radius: 20px;
+	background-color: var(--card-color);
+	box-shadow: 6px 6px 6px -3px rgba(0, 0, 0, 0.9);
+	animation: fadeIn 0.4s;
+	transition: background-color 0.2s, border-color 0.2s;
+}
+
+.avatar{
+	display: grid;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: linear-gradient(135deg, var(--impact-color), var(--secondary-color));
+	color: #ffffff;
+	font-family: var(--title-font);
+	font-size: 1.5em;
+}
+
+.contactInfo{
+	min-width: 0;
+}
+
+.contactName{
+	font-weight: 600;
+	font-size: 1.15em;
+	overflow-wrap: anywhere;
+}
+
+.phoneList{
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin-top: 4px;
+}
+
+.phoneList a{
+	color: var(--muted-color);
+	text-decoration: none;
+}
+
+.phoneList a::before{
+	content: "☎ ";
+	color: var(--impact-color);
+}
+
+.phoneCount{
+	grid-column: 1 / -1;
+	justify-self: start;
+	padding: 2px 10px;
+	border-radius: 30px;
+	background-color: var(--border-color);
+	color: var(--soft-color);
+	font-size: 0.85em;
+}
+
+/* Popup */
+#duplicatePopup{
+	width: min(480px, calc(100vw - 32px));
+	max-height: calc(100vh - 32px);
+	margin: auto;
+	padding: 28px;
+	overflow-y: auto;
+	border: 2px solid var(--impact-color);
+	border-radius: 24px;
+	background-color: var(--card-color);
+	color: var(--primary-color);
+	box-shadow: 0 0 40px rgba(255, 61, 213, 0.35);
+}
+
+#duplicatePopup[open]{
+	animation: popIn 0.25s;
+}
+
+/* Both are needed so scrolling inside the popup doesn't scroll the page behind it */
+dialog:modal{
+	overscroll-behavior: contain;
+}
+
+#duplicatePopup::backdrop{
+	overflow: hidden;
+	overscroll-behavior: contain;
+	background-color: rgba(26, 0, 24, 0.75);
+}
+
+#popupTitle{
+	margin-bottom: 8px;
+	font-family: var(--title-font);
+	font-size: 1.6em;
+	color: var(--impact-color);
+	overflow-wrap: anywhere;
+}
+
+.dramaText{
+	margin-bottom: 20px;
+	color: var(--muted-color);
+}
+
+.dramaText strong{
+	color: var(--primary-color);
+}
+
+.optionList{
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-bottom: 20px;
+}
+
+.optionButton{
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	width: 100%;
+	padding: 12px 16px;
+	border: 2px solid var(--border-color);
+	border-radius: 16px;
+	background-color: var(--input-color);
+	text-align: left;
+	cursor: pointer;
+	transition: border-color 0.2s, background-color 0.2s;
+}
+
+.optionPhones{
+	color: var(--muted-color);
+	font-size: 0.9em;
+}
+
+.popupButtons{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+#newContactButton,
+#cancelButton{
+	flex: 1;
+	padding: 10px 16px;
+	border-radius: 30px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+#newContactButton{
+	border: none;
+	background-color: var(--secondary-color);
+	color: #ffffff;
+}
+
+#cancelButton{
+	border: 2px solid var(--border-color);
+	background-color: transparent;
+	color: var(--muted-color);
+}
+
+/* Footer */
+#footer{
+	padding: 32px 0 24px;
+	text-align: center;
+	color: var(--muted-color);
+}
+
+/* Animations */
+#saveButton:hover:not(:disabled),
+#newContactButton:hover{
+	background-color: var(--impact-color);
+	box-shadow: 1px 1px 12px var(--impact-color);
+}
+
+#saveButton:active:not(:disabled){
+	transform: scale(0.97);
+}
+
+.contactCard:hover{
+	background-color: var(--card-hover-color);
+	border-color: var(--secondary-color);
+}
+
+.optionButton:hover,
+#cancelButton:hover{
+	border-color: var(--impact-color);
+	background-color: var(--card-hover-color);
+}
+
+button:focus-visible,
+a:focus-visible{
+	outline: 3px solid var(--soft-color);
+	outline-offset: 2px;
+}
+
+@keyframes fadeIn{
+	from{
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to{
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes popIn{
+	from{
+		opacity: 0;
+		transform: scale(0.9);
+	}
+	to{
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+/* For people who turned off animations in the system */
+@media (prefers-reduced-motion: reduce){
+	*,
+	*::before,
+	*::after{
+		animation-duration: 0.01ms !important;
+		animation-delay: 0s !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/* Phone and small screens: everything in one column */
+@media (max-width: 800px){
+	#content{
+		grid-template-columns: 1fr;
+		grid-template-areas:
+			"lefter"
+			"righter";
+	}
+
+	#lefter{
+		position: static;
+	}
+
+	.title{
+		font-size: 2.6em;
+	}
+}
