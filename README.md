@@ -4,7 +4,7 @@ Agenda de contatos feita com React e MySQL para a mini atividade de Web. Ela sal
 
 ## Tecnologias utilizadas
 
-- **React** (com Vite) na interface
+- **React** (com Vite) na interface, com ícones do `lucide-react`
 - **Node.js + Express** na API
 - **MySQL** para guardar os dados (com `mysql2`)
 
@@ -14,11 +14,13 @@ Agenda de contatos feita com React e MySQL para a mini atividade de Web. Ela sal
 - Tudo salvo no MySQL, e a lista é recarregada do banco depois de cada alteração
 - Verificação de duplicidade **só pelo nome** (sem diferenciar maiúsculas e minúsculas, então "ana" encontra "Ana")
 - Se o nome já existe, um popup pergunta o que fazer:
-  - **Sim, em Fulano** → o telefone novo vai para o contato escolhido (se houver mais de um com o mesmo nome, todos aparecem como opção)
-  - **Não, é outra pessoa** → cria um contato novo normalmente
+  - **Clicar num dos contatos** → o telefone novo vai para o contato escolhido (se houver mais de um com o mesmo nome, todos aparecem como opção)
+  - **Não, criar contato novo** → cria um contato novo normalmente
   - **Cancelar** (ou `Esc`) → não salva nada e mantém o formulário preenchido
-- **Desafio extra:** cada contato pode ter vários telefones, mostrados agrupados no mesmo card
+- **Desafio extra:** cada contato pode ter vários telefones, mostrados agrupados na mesma linha da tabela
 - O mesmo telefone não pode ser salvo duas vezes no mesmo contato
+- Busca na barra de cima (atalho `/`) por nome ou telefone, sem diferenciar acentos
+- A página **Vários telefones** na barra lateral mostra só quem tem mais de um número
 
 ## Estrutura
 
