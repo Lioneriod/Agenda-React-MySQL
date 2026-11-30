@@ -1,19 +1,24 @@
-import MagicIcon from "./MagicIcon";
+import { CircleAlert } from "lucide-react";
+import { iconProps } from "./iconProps";
+
+// Starts every error message, so the error isn't shown only by the red color
+function ErrorStart() {
+  return (
+    <>
+      <CircleAlert {...iconProps} size={13} />
+      <span className="visuallyHidden">Erro:</span>
+    </>
+  );
+}
 
 // The form only shows the fields, the App is the one keeping the data (controlled inputs)
-function ContactForm({ formData, onChange, onSubmit, isSaving }) {
+function ContactForm({ formData, onChange, onSubmit, isSaving, nameInputRef }) {
   return (
     <form id="contactForm" onSubmit={onSubmit}>
-      <h2 className="sectionTitle">
-        <MagicIcon>🪄</MagicIcon> Novo contato
-      </h2>
-      <p className="hint">Quem é a próxima vítima?</p>
-
       <div className="field">
-        <label htmlFor="nome">
-          <MagicIcon>⭐</MagicIcon> Nome
-        </label>
+        <label htmlFor="nome">Nome</label>
         <input
+          ref={nameInputRef}
           id="nome"
           name="nome"
           type="text"
@@ -25,17 +30,12 @@ function ContactForm({ formData, onChange, onSubmit, isSaving }) {
           required
         />
         <p className="errorMsg">
-          <span role="img" aria-label="Erro">
-            ✖
-          </span>{" "}
-          Faltou o nome.
+          <ErrorStart /> Faltou o nome.
         </p>
       </div>
 
       <div className="field">
-        <label htmlFor="sobrenome">
-          <MagicIcon>🌙</MagicIcon> Sobrenome
-        </label>
+        <label htmlFor="sobrenome">Sobrenome</label>
         <input
           id="sobrenome"
           name="sobrenome"
@@ -47,21 +47,18 @@ function ContactForm({ formData, onChange, onSubmit, isSaving }) {
           required
         />
         <p className="errorMsg">
-          <span role="img" aria-label="Erro">
-            ✖
-          </span>{" "}
-          Faltou o sobrenome.
+          <ErrorStart /> Faltou o sobrenome.
         </p>
       </div>
 
       <div className="field">
-        <label htmlFor="telefone">
-          <MagicIcon>💌</MagicIcon> Telefone
-        </label>
         {/* The hint stays above the input, so the keyboard on the phone doesn't cover it */}
-        <span id="telefoneHint" className="hint">
-          Ex.: (21) 98765-4321
-        </span>
+        <div className="labelRow">
+          <label htmlFor="telefone">Telefone</label>
+          <span id="telefoneHint" className="hint">
+            Ex.: (21) 98765-4321
+          </span>
+        </div>
         <input
           id="telefone"
           name="telefone"
@@ -75,15 +72,17 @@ function ContactForm({ formData, onChange, onSubmit, isSaving }) {
           required
         />
         <p className="errorMsg">
-          <span role="img" aria-label="Erro">
-            ✖
-          </span>{" "}
-          Use só números, espaço, ( ), + ou -, com 8 a 20 caracteres.
+          <ErrorStart /> Use só números, espaço, ( ), + ou -, de 8 a 20
+          caracteres.
         </p>
       </div>
 
-      <button type="submit" id="saveButton" disabled={isSaving}>
-        <MagicIcon>{isSaving ? "🪄" : "✨"}</MagicIcon>{" "}
+      <button
+        type="submit"
+        id="saveButton"
+        className="primaryButton"
+        disabled={isSaving}
+      >
         {isSaving ? "Salvando..." : "Salvar contato"}
       </button>
     </form>

@@ -49,19 +49,21 @@ table {
 
 /* Me stuff */
 :root{
-	--background-color: #1a0b1a;
-	--card-color: #2a1029;
-	--card-hover-color: #3a1438;
-	--input-color: #1f0a1e;
-	--border-color: #5c1f57;
-	--primary-color: #fde8f8;
-	--muted-color: #d6a8cd;
-	--impact-color: #ff3dd5;
-	--secondary-color: #c2179f;
-	--soft-color: #ff9be9;
-	--error-color: #ff6b8b;
-	--primary-font: 'Fredoka', 'Trebuchet MS', sans-serif;
-	--title-font: 'Cherry Bomb One', 'Times New Roman', Times, serif;
+	--background-color: #efeff0;
+	--panel-color: #f8f8f9;
+	--card-color: #ffffff;
+	--border-color: #e4e4e7;
+	--row-border-color: #efeff1;
+	--hover-color: rgba(24, 24, 27, 0.05);
+	--primary-color: #18181b;
+	--secondary-color: #5b5b63;
+	--muted-color: #6b6b74;
+	--impact-color: #c2179f;
+	--impact-hover-color: #a3127f;
+	--impact-soft-color: #fbe9f6;
+	--focus-ring-color: rgba(194, 23, 159, 0.18);
+	--error-color: #c8283c;
+	--primary-font: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
 *,
@@ -72,334 +74,604 @@ table {
 
 body{
 	min-height: 100vh;
-	line-height: 1.4;
+	line-height: 1.45;
+	font-size: 14px;
 	color: var(--primary-color);
 	font-family: var(--primary-font);
 	background-color: var(--background-color);
-	/* Two magenta glows in the corners, so the background isn't just flat */
-	background-image:
-		radial-gradient(circle at 10% 0%, #4a1046 0%, transparent 45%),
-		radial-gradient(circle at 90% 100%, #3a0d3a 0%, transparent 40%);
-	background-attachment: fixed;
+	-webkit-font-smoothing: antialiased;
 }
 
-/* Inputs and buttons don't take the font from the body by default */
+/* Buttons and inputs don't take the font from the body by default */
 button,
 input{
 	font: inherit;
 	color: inherit;
 }
 
+button{
+	padding: 0;
+	border: none;
+	background: none;
+	cursor: pointer;
+}
+
 strong{
 	font-weight: 600;
 }
 
-#root{
-	display: grid;
-	grid-template-rows: auto 1fr auto;
-	min-height: 100vh;
-	max-width: 1200px;
-	margin: 0 auto;
-	padding: 0 16px;
-}
-
-/* Magic icons */
-.magicIcon{
-	display: inline-block;
-	/* The emoji already have color, the title shadow would make a dark blob behind them */
-	text-shadow: none;
-}
-
-.titleIcon{
-	animation: float 3s ease-in-out infinite;
-}
-
-.emptyIcon{
-	display: block;
-	margin-bottom: 8px;
-	font-size: 3em;
-	animation: float 3s ease-in-out infinite;
-}
-
-/* Floating sparkles in the background */
-#sparkleLayer{
-	position: fixed;
-	inset: 0;
-	/* -1 puts them behind everything, but still in front of the body background */
-	z-index: -1;
-	overflow: hidden;
-	pointer-events: none;
-}
-
-.sparkle{
+/* Hides the text, but the screen reader still reads it */
+.visuallyHidden{
 	position: absolute;
-	font-size: 1.5em;
-	opacity: 0.3;
-	animation: twinkle 3s ease-in-out infinite;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
 }
 
-/* Header */
-#header{
-	padding: 40px 0 32px;
-	text-align: center;
-	opacity: 0;
-	animation: fadeIn 0.6s forwards;
-}
-
-.title{
-	font-family: var(--title-font);
-	font-size: 3.5em;
-	color: var(--impact-color);
-	text-shadow: 4px 4px 0 var(--border-color);
-}
-
-.subtitle{
-	color: var(--muted-color);
-	font-size: 1.1em;
-}
-
-.sectionTitle{
-	margin-bottom: 4px;
-	font-family: var(--title-font);
-	font-size: 1.8em;
-	color: var(--soft-color);
-}
-
-.counter{
-	font-family: var(--primary-font);
-	font-size: 0.6em;
+/* Small uppercase labels: page eyebrow, card titles, sidebar sections */
+.eyebrow,
+.cardLabel,
+.navLabel,
+.crumbRoot{
+	font-size: 10.5px;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
 	color: var(--muted-color);
 }
 
-.hint{
-	display: block;
-	color: var(--muted-color);
-	font-size: 0.9em;
-}
-
-/* Main grid: form on the left, contacts on the right */
-#content{
+/* App grid: sidebar on the left, top bar and content on the right */
+.appShell{
 	display: grid;
-	grid-template-columns: 360px 1fr;
-	grid-template-areas: "lefter righter";
-	gap: 32px;
-	align-items: start;
+	grid-template-columns: 232px 1fr;
+	grid-template-rows: 52px 1fr;
+	grid-template-areas:
+		"sidebar topbar"
+		"sidebar content";
+	min-height: 100vh;
 }
 
-/* Left side */
-#lefter{
-	grid-area: lefter;
-	/* Sticky so the form follows the scroll when the list gets big */
-	position: sticky;
-	top: 24px;
-	opacity: 0;
-	animation: fadeIn 0.6s 0.3s forwards;
+.appShell.sidebarClosed{
+	grid-template-columns: 1fr;
+	grid-template-areas:
+		"topbar"
+		"content";
 }
 
-#contactForm{
+.appShell.sidebarClosed #sidebar{
+	display: none;
+}
+
+/* Only exists on the phone, see the media query at the end */
+#sidebarBackdrop{
+	display: none;
+}
+
+/* Sidebar */
+#sidebar{
+	grid-area: sidebar;
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
-	padding: 28px;
-	border: 2px solid var(--border-color);
-	border-radius: 24px;
-	background-color: var(--card-color);
-	box-shadow: 6px 6px 6px -3px rgba(0, 0, 0, 0.9);
+	/* Sticky so it stays in place while the contacts scroll */
+	position: sticky;
+	top: 0;
+	height: 100vh;
+	padding: 6px 10px 10px;
+	background-color: var(--background-color);
 }
 
-/* Only the hint right under the title, the one inside the field keeps its space */
-#contactForm > .hint{
-	margin-top: -12px;
+.brand{
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 40px;
+	margin-bottom: 8px;
+	padding: 0 8px;
+}
+
+.brand strong{
+	font-weight: 700;
+}
+
+.brandIcon{
+	color: var(--impact-color);
+}
+
+.navLabel{
+	margin: 14px 8px 6px;
+}
+
+.navList{
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.navItem{
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 6px 8px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	font-size: 13px;
+	text-align: left;
+	transition: background-color 0.15s;
+}
+
+.navItem svg{
+	flex-shrink: 0;
+	color: var(--secondary-color);
+}
+
+.navItem.active{
+	border-color: var(--border-color);
+	background-color: var(--card-color);
+	box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+	font-weight: 500;
+}
+
+.navItem.active svg{
+	color: var(--impact-color);
+}
+
+.navCount{
+	margin-left: auto;
+	font-size: 11.5px;
+	font-weight: 400;
+	color: var(--muted-color);
+}
+
+#signature{
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-top: auto;
+	padding: 12px 8px 4px;
+	border-top: 1px solid var(--border-color);
+}
+
+.signatureName{
+	display: block;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.signatureText{
+	display: block;
+	font-size: 11.5px;
+	color: var(--muted-color);
+}
+
+/* Top bar */
+#topBar{
+	grid-area: topbar;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	padding: 0 12px 0 4px;
+}
+
+.sidebarClosed #topBar{
+	padding-left: 8px;
+}
+
+.iconButton{
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+	width: 30px;
+	height: 30px;
+	border-radius: 8px;
+	color: var(--secondary-color);
+	transition: background-color 0.15s, color 0.15s;
+}
+
+#breadcrumb ol{
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+#breadcrumb svg{
+	display: block;
+	color: var(--muted-color);
+}
+
+#breadcrumb [aria-current]{
+	font-size: 13px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+#searchBox{
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 260px;
+	height: 32px;
+	margin-left: auto;
+	padding: 0 6px 0 10px;
+	border: 1px solid var(--border-color);
+	border-radius: 8px;
+	background-color: var(--card-color);
+	color: var(--muted-color);
+	cursor: text;
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+#searchBox:focus-within{
+	border-color: var(--impact-color);
+	box-shadow: 0 0 0 3px var(--focus-ring-color);
+}
+
+#searchBox input{
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	border: none;
+	outline: none;
+	background: transparent;
+	font-size: 13px;
+	color: var(--primary-color);
+}
+
+#searchBox input::placeholder{
+	color: var(--muted-color);
+}
+
+kbd{
+	padding: 1px 6px;
+	border: 1px solid var(--border-color);
+	border-radius: 4px;
+	background-color: var(--panel-color);
+	font-family: inherit;
+	font-size: 11px;
+	color: var(--muted-color);
+}
+
+/* Content panel */
+#content{
+	grid-area: content;
+	min-width: 0;
+	margin: 0 8px 8px 0;
+	padding: 28px 32px;
+	border: 1px solid var(--border-color);
+	border-radius: 14px;
+	background-color: var(--panel-color);
+}
+
+.sidebarClosed #content{
+	margin-left: 8px;
+}
+
+.pageHeader{
+	margin-bottom: 20px;
+	animation: fadeIn 0.3s;
+}
+
+.pageTitle{
+	margin: 4px 0;
+	font-size: 26px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+}
+
+.pageSubtitle{
+	font-size: 13px;
+	color: var(--secondary-color);
+}
+
+/* Cards */
+.card{
+	margin-bottom: 16px;
+	padding: 16px 20px 6px;
+	border: 1px solid var(--border-color);
+	border-radius: 12px;
+	background-color: var(--card-color);
+	animation: fadeIn 0.3s;
+}
+
+.cardLabel{
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.cardCount{
+	padding: 0 7px;
+	border-radius: 999px;
+	background-color: var(--background-color);
+	letter-spacing: 0;
+	color: var(--secondary-color);
+}
+
+/* Register form */
+#contactForm{
+	display: grid;
+	grid-template-columns: repeat(3, 1fr) auto;
+	gap: 12px;
+	align-items: start;
 }
 
 .field{
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
+	min-width: 0;
+}
+
+/* Fixed height, so the three fields and the button line up */
+.field > label,
+.labelRow{
+	height: 18px;
+	line-height: 18px;
+}
+
+.labelRow{
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
 }
 
 label{
+	font-size: 12px;
 	font-weight: 500;
-	color: var(--soft-color);
+	color: var(--secondary-color);
 }
 
-input{
-	padding: 10px 14px;
-	border: 2px solid var(--border-color);
-	border-radius: 12px;
-	background-color: var(--input-color);
+.hint{
+	overflow: hidden;
+	font-size: 11.5px;
+	color: var(--muted-color);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#contactForm input{
+	height: 36px;
+	padding: 0 10px;
+	border: 1px solid var(--border-color);
+	border-radius: 8px;
+	background-color: var(--card-color);
+	font-size: 13px;
 	outline: none;
-	transition: border-color 0.2s, box-shadow 0.2s;
+	transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-input:focus-visible{
+#contactForm input:focus-visible{
 	border-color: var(--impact-color);
-	box-shadow: 0 0 0 3px rgba(255, 61, 213, 0.3);
+	box-shadow: 0 0 0 3px var(--focus-ring-color);
 }
 
 /* The red only shows up after the user leaves the field (or tries to submit) */
-input:user-invalid{
+#contactForm input:user-invalid{
 	border-color: var(--error-color);
 }
 
 .errorMsg{
 	display: none;
+	align-items: flex-start;
+	gap: 4px;
+	font-size: 11.5px;
 	color: var(--error-color);
-	font-size: 0.9em;
 }
 
-input:user-invalid + .errorMsg{
-	display: block;
+.errorMsg svg{
+	flex-shrink: 0;
+	margin-top: 2px;
 }
 
+#contactForm input:user-invalid + .errorMsg{
+	display: flex;
+}
+
+/* Label height (18px) + the gap (6px) */
 #saveButton{
-	margin-top: 8px;
-	padding: 12px;
-	border: none;
-	border-radius: 30px;
-	background-color: var(--secondary-color);
+	margin-top: 24px;
+}
+
+.primaryButton,
+.secondaryButton{
+	height: 36px;
+	padding: 0 16px;
+	border-radius: 8px;
+	font-size: 13px;
+	white-space: nowrap;
+	transition: background-color 0.15s;
+}
+
+.primaryButton{
+	background-color: var(--impact-color);
 	color: #ffffff;
 	font-weight: 600;
-	font-size: 1.1em;
-	cursor: pointer;
-	box-shadow: 6px 6px 6px -3px rgba(0, 0, 0, 0.9);
-	transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
-#saveButton:disabled{
+.primaryButton:disabled{
 	opacity: 0.6;
 	cursor: wait;
 }
 
+.secondaryButton{
+	border: 1px solid var(--border-color);
+	background-color: var(--card-color);
+	font-weight: 500;
+}
+
 #feedbackText{
-	min-height: 1.4em;
-	margin-top: 16px;
-	text-align: center;
-	color: var(--muted-color);
+	min-height: 18px;
+	margin: 10px 0;
+	font-size: 12.5px;
+	color: var(--secondary-color);
 }
 
 #feedbackText.success{
-	color: var(--soft-color);
+	color: var(--impact-color);
 }
 
 #feedbackText.error{
 	color: var(--error-color);
 }
 
-/* Right side */
-#righter{
-	grid-area: righter;
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-	opacity: 0;
-	animation: fadeIn 0.6s 0.6s forwards;
+/* Contacts table */
+.tableWrapper{
+	margin-bottom: 4px;
+	overflow-x: auto;
 }
 
-.emptyText{
-	padding: 32px;
-	border: 2px dashed var(--border-color);
-	border-radius: 24px;
-	text-align: center;
+.contactTable{
+	width: 100%;
+}
+
+.contactTable th{
+	padding: 8px 12px 8px 0;
+	border-bottom: 1px solid var(--border-color);
+	font-size: 11.5px;
+	font-weight: 500;
+	text-align: left;
+	white-space: nowrap;
 	color: var(--muted-color);
 }
 
-#contactGrid{
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-	grid-auto-rows: max-content;
-	gap: 16px;
+.contactTable td{
+	padding: 10px 12px 10px 0;
+	border-bottom: 1px solid var(--row-border-color);
+	vertical-align: middle;
 }
 
-.contactCard{
-	display: grid;
-	grid-template-columns: 48px 1fr;
-	gap: 12px;
-	padding: 16px;
-	border: 2px solid var(--border-color);
-	border-radius: 20px;
-	background-color: var(--card-color);
-	box-shadow: 6px 6px 6px -3px rgba(0, 0, 0, 0.9);
-	animation: fadeIn 0.4s;
-	transition: background-color 0.2s, border-color 0.2s;
+.contactTable th:last-child,
+.contactTable td:last-child{
+	padding-right: 0;
 }
 
-.avatar{
-	display: grid;
-	place-items: center;
-	width: 48px;
-	height: 48px;
-	border-radius: 50%;
-	background: linear-gradient(135deg, var(--impact-color), var(--secondary-color));
-	color: #ffffff;
-	font-family: var(--title-font);
-	font-size: 1.5em;
-	/* Relative is needed to place the badge in the corner */
-	position: relative;
+.contactTable tbody tr:last-child td{
+	border-bottom: none;
 }
 
-.avatarBadge{
-	position: absolute;
-	right: -6px;
-	bottom: -4px;
-	font-family: var(--primary-font);
-	font-size: 0.6em;
+/* 1% + nowrap makes the column only as wide as the pill */
+.statusColumn{
+	width: 1%;
+	white-space: nowrap;
 }
 
-.contactInfo{
-	min-width: 0;
+.contactCell{
+	display: flex;
+	align-items: center;
+	gap: 10px;
 }
 
 .contactName{
-	font-weight: 600;
-	font-size: 1.15em;
-	overflow-wrap: anywhere;
+	font-size: 13px;
+	font-weight: 500;
 }
 
 .phoneList{
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
-	margin-top: 4px;
 }
 
 .phoneList a{
-	color: var(--muted-color);
+	font-size: 12.5px;
+	font-variant-numeric: tabular-nums;
 	text-decoration: none;
+	color: var(--secondary-color);
 }
 
-.phoneList a::before{
-	content: "💖 ";
-	/* The / "" is the alt text: empty, so the screen reader skips the heart */
-	content: "💖 " / "";
+.statusPill{
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background-color: #f1f1f3;
+	font-size: 11.5px;
+	font-weight: 500;
+	color: #3f3f46;
 }
 
-.phoneCount{
-	grid-column: 1 / -1;
-	justify-self: start;
-	padding: 2px 10px;
-	border-radius: 30px;
-	background-color: var(--border-color);
-	color: var(--soft-color);
-	font-size: 0.85em;
+.statusPill::before{
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background-color: #a1a1aa;
+}
+
+.statusPill.multi{
+	background-color: var(--impact-soft-color);
+	color: var(--impact-hover-color);
+}
+
+.statusPill.multi::before{
+	background-color: var(--impact-color);
+}
+
+.emptyText{
+	padding: 24px 0 30px;
+	text-align: center;
+	font-size: 13px;
+	color: var(--secondary-color);
+}
+
+/* Avatars with initials, the tone comes from the contact id */
+.avatar{
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+}
+
+.avatarTone0{
+	background-color: #fbe9f6;
+	color: #a3127f;
+}
+
+.avatarTone1{
+	background-color: #f1e8fd;
+	color: #6d32c9;
+}
+
+.avatarTone2{
+	background-color: #fde8ee;
+	color: #b4234d;
+}
+
+.avatarTone3{
+	background-color: #f6e6f0;
+	color: #8a2468;
 }
 
 /* Popup */
 #duplicatePopup{
-	width: min(480px, calc(100vw - 32px));
+	width: min(440px, calc(100vw - 32px));
 	max-height: calc(100vh - 32px);
 	margin: auto;
-	padding: 28px;
+	padding: 20px;
 	overflow-y: auto;
-	border: 2px solid var(--impact-color);
-	border-radius: 24px;
+	border: 1px solid var(--border-color);
+	border-radius: 14px;
 	background-color: var(--card-color);
 	color: var(--primary-color);
-	box-shadow: 0 0 40px rgba(255, 61, 213, 0.35);
+	box-shadow: 0 24px 48px -12px rgba(24, 24, 27, 0.25);
 }
 
 #duplicatePopup[open]{
-	animation: popIn 0.25s;
+	animation: popIn 0.2s;
 }
 
 /* Both are needed so scrolling inside the popup doesn't scroll the page behind it */
@@ -410,119 +682,113 @@ dialog:modal{
 #duplicatePopup::backdrop{
 	overflow: hidden;
 	overscroll-behavior: contain;
-	background-color: rgba(26, 0, 24, 0.75);
+	background-color: rgba(24, 24, 27, 0.35);
 }
 
 #popupTitle{
-	margin-bottom: 8px;
-	font-family: var(--title-font);
-	font-size: 1.6em;
-	color: var(--impact-color);
+	margin: 4px 0 6px;
+	font-size: 18px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
 	overflow-wrap: anywhere;
 }
 
-.dramaText{
-	margin-bottom: 20px;
-	color: var(--muted-color);
+.popupText{
+	margin-bottom: 16px;
+	font-size: 13px;
+	color: var(--secondary-color);
 }
 
-.dramaText strong{
+.popupText strong{
 	color: var(--primary-color);
 }
 
 .optionList{
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-	margin-bottom: 20px;
+	margin-bottom: 16px;
+	overflow: hidden;
+	border: 1px solid var(--border-color);
+	border-radius: 10px;
+}
+
+.optionList li + li{
+	border-top: 1px solid var(--row-border-color);
 }
 
 .optionButton{
 	display: flex;
-	flex-direction: column;
-	gap: 2px;
+	align-items: center;
+	gap: 10px;
 	width: 100%;
-	padding: 12px 16px;
-	border: 2px solid var(--border-color);
-	border-radius: 16px;
-	background-color: var(--input-color);
+	padding: 10px 12px;
 	text-align: left;
-	cursor: pointer;
-	transition: border-color 0.2s, background-color 0.2s;
+	transition: background-color 0.15s;
+}
+
+.optionInfo{
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+}
+
+.optionName{
+	font-size: 13px;
+	font-weight: 500;
 }
 
 .optionPhones{
+	font-size: 12px;
+	color: var(--secondary-color);
+}
+
+.optionArrow{
+	flex-shrink: 0;
 	color: var(--muted-color);
-	font-size: 0.9em;
 }
 
 .popupButtons{
 	display: flex;
 	flex-wrap: wrap;
-	gap: 10px;
-}
-
-#newContactButton,
-#cancelButton{
-	flex: 1;
-	padding: 10px 16px;
-	border-radius: 30px;
-	font-weight: 600;
-	cursor: pointer;
-	transition: background-color 0.2s, box-shadow 0.2s;
-}
-
-#newContactButton{
-	border: none;
-	background-color: var(--secondary-color);
-	color: #ffffff;
-}
-
-#cancelButton{
-	border: 2px solid var(--border-color);
-	background-color: transparent;
-	color: var(--muted-color);
-}
-
-/* Footer */
-#footer{
-	padding: 32px 0 24px;
-	text-align: center;
-	color: var(--muted-color);
+	justify-content: flex-end;
+	gap: 8px;
 }
 
 /* Animations */
-#saveButton:hover:not(:disabled),
-#newContactButton:hover{
-	background-color: var(--impact-color);
-	box-shadow: 1px 1px 12px var(--impact-color);
-}
-
-#saveButton:active:not(:disabled){
-	transform: scale(0.97);
-}
-
-.contactCard:hover{
-	background-color: var(--card-hover-color);
-	border-color: var(--secondary-color);
-}
-
+.navItem:hover:not(.active),
+.iconButton:hover,
 .optionButton:hover,
-#cancelButton:hover{
-	border-color: var(--impact-color);
-	background-color: var(--card-hover-color);
+.secondaryButton:hover{
+	background-color: var(--hover-color);
+}
+
+.iconButton:hover{
+	color: var(--primary-color);
+}
+
+.primaryButton:hover:not(:disabled){
+	background-color: var(--impact-hover-color);
+}
+
+.phoneList a:hover{
+	text-decoration: underline;
+	color: var(--impact-color);
 }
 
 button:focus-visible,
 a:focus-visible{
-	outline: 3px solid var(--soft-color);
+	outline: 2px solid var(--impact-color);
 	outline-offset: 2px;
+}
+
+/* Inside the list, the outline goes inward, or the rounded border would cut it */
+.optionButton:focus-visible{
+	outline-offset: -2px;
 }
 
 @keyframes fadeIn{
 	from{
 		opacity: 0;
-		transform: translateY(10px);
+		transform: translateY(4px);
 	}
 	to{
 		opacity: 1;
@@ -530,32 +796,10 @@ a:focus-visible{
 	}
 }
 
-@keyframes float{
-	0%,
-	100%{
-		transform: translateY(0) rotate(0deg);
-	}
-	50%{
-		transform: translateY(-6px) rotate(-6deg);
-	}
-}
-
-@keyframes twinkle{
-	0%,
-	100%{
-		opacity: 0.3;
-		transform: scale(0.8) rotate(0deg);
-	}
-	50%{
-		opacity: 0.9;
-		transform: scale(1.1) rotate(15deg);
-	}
-}
-
 @keyframes popIn{
 	from{
 		opacity: 0;
-		transform: scale(0.9);
+		transform: scale(0.97);
 	}
 	to{
 		opacity: 1;
@@ -569,27 +813,88 @@ a:focus-visible{
 	*::before,
 	*::after{
 		animation-duration: 0.01ms !important;
-		animation-delay: 0s !important;
-		/* Without this, the infinite animations would blink super fast */
-		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 	}
 }
 
-/* Phone and small screens: everything in one column */
+/* Tablet and phone: the sidebar turns into a drawer over the page */
 @media (max-width: 800px){
-	#content{
+	.appShell,
+	.appShell.sidebarClosed{
 		grid-template-columns: 1fr;
 		grid-template-areas:
-			"lefter"
-			"righter";
+			"topbar"
+			"content";
 	}
 
-	#lefter{
-		position: static;
+	#sidebar,
+	.appShell.sidebarClosed #sidebar{
+		display: flex;
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 20;
+		width: 260px;
+		height: 100%;
+		box-shadow: 8px 0 24px rgba(24, 24, 27, 0.15);
+		transition: transform 0.2s, visibility 0.2s;
 	}
 
-	.title{
-		font-size: 2.6em;
+	/* visibility: hidden also takes the links out of the Tab order */
+	.appShell.sidebarClosed #sidebar{
+		transform: translateX(-100%);
+		visibility: hidden;
+	}
+
+	#sidebarBackdrop{
+		display: block;
+		position: fixed;
+		inset: 0;
+		z-index: 10;
+		background-color: rgba(24, 24, 27, 0.35);
+	}
+
+	#topBar,
+	.sidebarClosed #topBar{
+		padding: 0 8px;
+	}
+
+	#content,
+	.sidebarClosed #content{
+		margin: 0 8px 8px;
+		padding: 20px 16px;
+	}
+
+	#searchBox{
+		flex: 1;
+		width: auto;
+		max-width: 260px;
+	}
+
+	#contactForm{
+		grid-template-columns: 1fr;
+	}
+
+	#saveButton{
+		margin-top: 4px;
+	}
+}
+
+@media (max-width: 520px){
+	#breadcrumb{
+		display: none;
+	}
+
+	#searchBox{
+		max-width: none;
+	}
+
+	#searchBox kbd{
+		display: none;
+	}
+
+	/* The phones already show how many there are */
+	.statusColumn{
+		display: none;
 	}
 }

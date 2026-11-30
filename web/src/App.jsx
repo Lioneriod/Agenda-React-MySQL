@@ -15,13 +15,15 @@
 //    - said no -> create a brand new contact anyway
 //    - canceled -> nothing is saved, the form keeps the data
 // 6. After any change, load the contacts again, so the screen matches the database
+// 7. The sidebar switches between all contacts and the ones with many phones,
+//    and the search box on the top filters the list while typing
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Sidebar from "./components/Sidebar";
+import TopBar from "./components/TopBar";
 import ContactForm from "./components/ContactForm";
 import ContactList from "./components/ContactList";
 import DuplicatePopup from "./components/DuplicatePopup";
-import MagicIcon from "./components/MagicIcon";
-import MagicSparkles from "./components/MagicSparkles";
 import {
   getContacts,
   findContactsByName,
@@ -30,6 +32,31 @@ import {
 } from "./api";
 
 const emptyForm = { nome: "", sobrenome: "", telefone: "" };
+
+// The texts of each page of the sidebar
+const pages = {
+  all: {
+    title: "Contatos",
+    subtitle: "Quem está na sua agenda, e todos os telefones de cada um.",
+    listTitle: "Todos os contatos",
+    emptyMessage:
+      "Sua agenda está vazia. Cadastre o primeiro contato no formulário acima.",
+  },
+  multiPhone: {
+    title: "Vários telefones",
+    subtitle: "Contatos que já têm mais de um número salvo.",
+    listTitle: "Com mais de um telefone",
+    emptyMessage: "Nenhum contato tem mais de um telefone ainda.",
+  },
+};
+
+// Same width where the CSS turns the sidebar into a drawer
+const phoneScreen = "(max-width: 800px)";
+
+// Lowercase and without accents, so "joao" finds "João"
+function searchNormalizer(text) {
+  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
 
 function App() {
   const [contacts, setContacts] = useState([]);
@@ -41,6 +68,14 @@ function App() {
   const [feedback, setFeedback] = useState({ text: "", type: "" });
   // Changing the key makes React build a fresh form, cleaning the red error marks too
   const [formKey, setFormKey] = useState(0);
+  const [view, setView] = useState("all");
+  const [search, setSearch] = useState("");
+  // Starts open on the computer and closed on the phone
+  const [isSidebarOpen, setIsSidebarOpen] = useState(
+    () => !window.matchMedia(phoneScreen).matches,
+  );
+  const nameInputRef = useRef(null);
+  const searchRef = useRef(null);
 
   async function loadContacts() {
     try {
@@ -55,6 +90,21 @@ function App() {
   // Step 1
   useEffect(() => {
     loadContacts();
+  }, []);
+
+  // Pressing "/" anywhere jumps to the search box (unless the user is typing in a field)
+  useEffect(() => {
+    function handleKeyDown(event) {
+      const isTyping = ["INPUT", "TEXTAREA"].includes(event.target.tagName);
+
+      if (event.key === "/" && !isTyping) {
+        event.preventDefault();
+        searchRef.current.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   function handleChange(event) {
@@ -84,7 +134,7 @@ function App() {
         setDuplicates(matches);
       } else {
         await createContact(formData);
-        await finishSave(`${formData.nome.trim()} entrou pra agenda!`);
+        await finishSave(`${formData.nome.trim()} entrou pra agenda.`);
       }
     } catch (error) {
       setFeedback({ text: error.message, type: "error" });
@@ -112,12 +162,12 @@ function App() {
       if (answer === "new") {
         await createContact(formData);
         await finishSave(
-          `${formData.nome.trim()} ${formData.sobrenome.trim()} entrou pra agenda!`,
+          `${formData.nome.trim()} ${formData.sobrenome.trim()} entrou pra agenda.`,
         );
       } else {
         await addPhone(chosen.idContato, formData.telefone);
         await finishSave(
-          `Telefone novo adicionado em ${chosen.nome} ${chosen.sobrenome}!`,
+          `Telefone novo adicionado em ${chosen.nome} ${chosen.sobrenome}.`,
         );
       }
     } catch (error) {
@@ -127,44 +177,117 @@ function App() {
     }
   }
 
-  return (
-    <>
-      <MagicSparkles />
+  // Step 7: sidebar and search
 
-      <header id="header">
-        <h1 className="title">
-          <MagicIcon className="titleIcon">🦄</MagicIcon> Agenda Unicórnio{" "}
-          <MagicIcon>✨</MagicIcon>
-        </h1>
-        <p className="subtitle">
-          Porque decorar telefone é coisa do século passado.
-        </p>
-      </header>
+  // On the phone the sidebar covers the page, so it closes after a click
+  function closeSidebarOnPhone() {
+    if (window.matchMedia(phoneScreen).matches) {
+      setIsSidebarOpen(false);
+    }
+  }
+
+  function handleViewChange(newView) {
+    setView(newView);
+    closeSidebarOnPhone();
+  }
+
+  function handleNewContact() {
+    closeSidebarOnPhone();
+    nameInputRef.current.focus();
+  }
+
+  const page = pages[view];
+  const searchText = searchNormalizer(search.trim());
+  const searchDigits = search.replace(/\D/g, "");
+
+  const visibleContacts = contacts.filter((contact) => {
+    if (view === "multiPhone" && contact.telefones.length < 2) {
+      return false;
+    }
+
+    if (!searchText) {
+      return true;
+    }
+
+    const fullName = searchNormalizer(`${contact.nome} ${contact.sobrenome}`);
+    const phoneMatch =
+      searchDigits !== "" &&
+      contact.telefones.some((telefone) =>
+        telefone.numero.replace(/\D/g, "").includes(searchDigits),
+      );
+
+    return fullName.includes(searchText) || phoneMatch;
+  });
+
+  const counts = {
+    all: contacts.length,
+    multiPhone: contacts.filter((contact) => contact.telefones.length > 1)
+      .length,
+  };
+
+  const emptyMessage = searchText
+    ? `Nenhum contato encontrado para "${search.trim()}".`
+    : page.emptyMessage;
+
+  return (
+    <div className={`appShell ${isSidebarOpen ? "" : "sidebarClosed"}`}>
+      <Sidebar
+        view={view}
+        counts={counts}
+        onViewChange={handleViewChange}
+        onNewContact={handleNewContact}
+      />
+
+      {/* Dark layer behind the sidebar on the phone, clicking it closes the sidebar */}
+      {isSidebarOpen && (
+        <button
+          id="sidebarBackdrop"
+          aria-label="Fechar menu"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
+      <TopBar
+        pageTitle={page.title}
+        isSidebarOpen={isSidebarOpen}
+        onToggleSidebar={() => setIsSidebarOpen((isOpen) => !isOpen)}
+        search={search}
+        onSearchChange={setSearch}
+        searchRef={searchRef}
+      />
 
       <main id="content">
-        <section id="lefter">
+        <div className="pageHeader">
+          <p className="eyebrow">Agenda</p>
+          <h1 className="pageTitle">{page.title}</h1>
+          <p className="pageSubtitle">{page.subtitle}</p>
+        </div>
+
+        <section className="card" aria-labelledby="formLabel">
+          <h2 id="formLabel" className="cardLabel">
+            Novo contato
+          </h2>
           <ContactForm
             key={formKey}
             formData={formData}
             onChange={handleChange}
             onSubmit={handleSubmit}
             isSaving={isSaving}
+            nameInputRef={nameInputRef}
           />
-          {/* role="status" makes screen readers read the message when it changes */}
+          {/* Outside the form on purpose: the form is rebuilt after saving,
+              and role="status" only gets read if it was already on the page */}
           <p id="feedbackText" className={feedback.type} role="status">
-            {/* The space goes outside, inline-block eats the space inside it */}
-            {feedback.type === "success" && <MagicIcon>✨</MagicIcon>}{" "}
             {feedback.text}
           </p>
         </section>
 
-        <section id="righter">
-          <h2 className="sectionTitle">
-            <MagicIcon>💖</MagicIcon> Seus contatos{" "}
-            <span className="counter">({contacts.length})</span>
-          </h2>
-          <ContactList contacts={contacts} isLoading={isLoading} />
-        </section>
+        <ContactList
+          title={page.listTitle}
+          contacts={visibleContacts}
+          isLoading={isLoading}
+          emptyMessage={emptyMessage}
+        />
       </main>
 
       {duplicates.length > 0 && (
@@ -175,11 +298,7 @@ function App() {
           onAnswer={handlePopupAnswer}
         />
       )}
-
-      <footer id="footer">
-        Made with love, by Lioneriod <MagicIcon>🦄💖</MagicIcon>
-      </footer>
-    </>
+    </div>
   );
 }
 

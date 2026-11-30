@@ -1,65 +1,81 @@
-import MagicIcon from "./MagicIcon";
+import Avatar from "./Avatar";
 
-// Each contact gets a cute little badge on the avatar, picked by the id
-const badgeIcons = ["🦄", "🌈", "⭐", "🦋", "🍭", "🌸", "🐰", "🍓"];
+function phoneCounter(total) {
+  return total === 1 ? "1 telefone" : `${total} telefones`;
+}
 
-// Every contact becomes a card, and all the phones of the same person stay grouped inside it
-function ContactList({ contacts, isLoading }) {
+// A table with every contact, and all the phones of the same person grouped in one row
+function ContactList({ title, contacts, isLoading, emptyMessage }) {
+  let content;
+
   if (isLoading) {
-    return (
-      <p className="emptyText">
-        <MagicIcon className="emptyIcon">🔮</MagicIcon>
-        Carregando a fofoca...
-      </p>
-    );
-  }
+    content = <p className="emptyText">Carregando contatos...</p>;
+  } else if (contacts.length === 0) {
+    content = <p className="emptyText">{emptyMessage}</p>;
+  } else {
+    content = (
+      // The wrapper lets the table scroll sideways on tiny screens, instead of the page
+      <div className="tableWrapper">
+        <table className="contactTable">
+          <thead>
+            <tr>
+              <th scope="col">Contato</th>
+              <th scope="col">Telefones</th>
+              <th scope="col" className="statusColumn">
+                Status
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {contacts.map((contact) => (
+              <tr key={contact.idContato}>
+                <td>
+                  <div className="contactCell">
+                    <Avatar contact={contact} />
+                    <span className="contactName">
+                      {contact.nome} {contact.sobrenome}
+                    </span>
+                  </div>
+                </td>
 
-  if (contacts.length === 0) {
-    return (
-      <p className="emptyText">
-        <MagicIcon className="emptyIcon">🦄</MagicIcon>
-        Ninguém por aqui ainda... sua agenda tá mais vazia que geladeira de
-        estudante.
-      </p>
+                <td>
+                  <ul className="phoneList">
+                    {contact.telefones.map((telefone) => (
+                      <li key={telefone.idTelefone}>
+                        {/* tel: makes the number clickable on the phone */}
+                        <a
+                          href={`tel:${telefone.numero.replace(/[^\d+]/g, "")}`}
+                        >
+                          {telefone.numero}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </td>
+
+                <td className="statusColumn">
+                  <span
+                    className={`statusPill ${contact.telefones.length > 1 ? "multi" : ""}`}
+                  >
+                    {phoneCounter(contact.telefones.length)}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     );
   }
 
   return (
-    <ul id="contactGrid">
-      {contacts.map((contact) => (
-        <li key={contact.idContato} className="contactCard">
-          <span className="avatar" aria-hidden="true">
-            {contact.nome[0].toUpperCase()}
-            <span className="avatarBadge">
-              {badgeIcons[contact.idContato % badgeIcons.length]}
-            </span>
-          </span>
-
-          <div className="contactInfo">
-            <h3 className="contactName">
-              {contact.nome} {contact.sobrenome}
-            </h3>
-
-            <ul className="phoneList">
-              {contact.telefones.map((telefone) => (
-                <li key={telefone.idTelefone}>
-                  {/* tel: makes the number clickable on the phone */}
-                  <a href={`tel:${telefone.numero.replace(/[^\d+]/g, "")}`}>
-                    {telefone.numero}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {contact.telefones.length > 1 && (
-            <span className="phoneCount">
-              <MagicIcon>🌈</MagicIcon> {contact.telefones.length} telefones
-            </span>
-          )}
-        </li>
-      ))}
-    </ul>
+    <section className="card" aria-labelledby="listLabel">
+      <h2 id="listLabel" className="cardLabel">
+        {title}
+        {!isLoading && <span className="cardCount">{contacts.length}</span>}
+      </h2>
+      {content}
+    </section>
   );
 }
 

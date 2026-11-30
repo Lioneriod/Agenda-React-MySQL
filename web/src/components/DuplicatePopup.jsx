@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
-import MagicIcon from "./MagicIcon";
+import { ChevronRight } from "lucide-react";
+import Avatar from "./Avatar";
+import { iconProps } from "./iconProps";
 
 // Native <dialog> opened with showModal(): the browser gives us the dark backdrop,
 // Esc to close and keeps the focus inside the popup, all for free
@@ -30,42 +32,41 @@ function DuplicatePopup({ nome, telefone, duplicates, onAnswer }) {
       aria-labelledby="popupTitle"
       closedby="any"
     >
-      <h1 id="popupTitle">
-        <MagicIcon>🔮</MagicIcon> Opa, já conheço alguém chamado {nome}!
-      </h1>
-      <p className="dramaText">
-        Quer colocar o telefone <strong>{telefone}</strong> num contato que já
-        existe?
+      <p className="eyebrow">Nome repetido</p>
+      <h1 id="popupTitle">Já existe alguém chamado {nome}</h1>
+      <p className="popupText">
+        Quer adicionar o telefone <strong>{telefone}</strong> a um desses
+        contatos?
       </p>
 
       {/* method="dialog" closes the popup and puts the button value in returnValue */}
       <form method="dialog">
-        <div className="optionList">
+        <ul className="optionList">
           {duplicates.map((contact) => (
-            <button
-              key={contact.idContato}
-              value={contact.idContato}
-              className="optionButton"
-            >
-              <span>
-                <MagicIcon>💖</MagicIcon> Sim, em{" "}
-                <strong>
-                  {contact.nome} {contact.sobrenome}
-                </strong>
-              </span>
-              <span className="optionPhones">
-                {contact.telefones.map((t) => t.numero).join(" • ")}
-              </span>
-            </button>
+            <li key={contact.idContato}>
+              <button value={contact.idContato} className="optionButton">
+                <Avatar contact={contact} />
+                <span className="optionInfo">
+                  <span className="optionName">
+                    <span className="visuallyHidden">Adicionar em </span>
+                    {contact.nome} {contact.sobrenome}
+                  </span>
+                  <span className="optionPhones">
+                    {contact.telefones.map((t) => t.numero).join(" · ")}
+                  </span>
+                </span>
+                <ChevronRight {...iconProps} className="optionArrow" />
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
 
         <div className="popupButtons">
-          <button value="new" id="newContactButton">
-            <MagicIcon>🦄</MagicIcon> Não, é outra pessoa
-          </button>
-          <button value="cancel" id="cancelButton">
+          <button value="cancel" id="cancelButton" className="secondaryButton">
             Cancelar
+          </button>
+          <button value="new" id="newContactButton" className="primaryButton">
+            Não, criar contato novo
           </button>
         </div>
       </form>
