@@ -159,7 +159,7 @@ function App() {
 
       {duplicates.length > 0 && (
         <DuplicatePopup
-          nome={formData.nome.trim()}
+          nome={duplicates[0].nome}
           telefone={formData.telefone.trim()}
           duplicates={duplicates}
           onAnswer={handlePopupAnswer}
