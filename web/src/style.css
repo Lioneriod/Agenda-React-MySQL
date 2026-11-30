@@ -1,0 +1,900 @@
+/* Reset time! */
+/* http://meyerweb.com/eric/tools/css/reset/
+	v2.0 | 20110126
+	License: none (public domain)
+*/
+html, body, div, span, applet, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, embed,
+figure, figcaption, footer, header, hgroup,
+menu, nav, output, ruby, section, summary,
+time, mark, audio, video {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-size: 100%;
+	font: inherit;
+	vertical-align: baseline;
+}
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure,
+footer, header, hgroup, menu, nav, section {
+	display: block;
+}
+body {
+	line-height: 1;
+}
+ol, ul {
+	list-style: none;
+}
+blockquote, q {
+	quotes: none;
+}
+blockquote:before, blockquote:after,
+q:before, q:after {
+	content: '';
+	content: none;
+}
+table {
+	border-collapse: collapse;
+	border-spacing: 0;
+}
+
+/* Me stuff */
+:root{
+	--background-color: #efeff0;
+	--panel-color: #f8f8f9;
+	--card-color: #ffffff;
+	--border-color: #e4e4e7;
+	--row-border-color: #efeff1;
+	--hover-color: rgba(24, 24, 27, 0.05);
+	--primary-color: #18181b;
+	--secondary-color: #5b5b63;
+	--muted-color: #6b6b74;
+	--impact-color: #c2179f;
+	--impact-hover-color: #a3127f;
+	--impact-soft-color: #fbe9f6;
+	--focus-ring-color: rgba(194, 23, 159, 0.18);
+	--error-color: #c8283c;
+	--primary-font: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after{
+	box-sizing: border-box;
+}
+
+body{
+	min-height: 100vh;
+	line-height: 1.45;
+	font-size: 14px;
+	color: var(--primary-color);
+	font-family: var(--primary-font);
+	background-color: var(--background-color);
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Buttons and inputs don't take the font from the body by default */
+button,
+input{
+	font: inherit;
+	color: inherit;
+}
+
+button{
+	padding: 0;
+	border: none;
+	background: none;
+	cursor: pointer;
+}
+
+strong{
+	font-weight: 600;
+}
+
+/* Hides the text, but the screen reader still reads it */
+.visuallyHidden{
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Small uppercase labels: page eyebrow, card titles, sidebar sections */
+.eyebrow,
+.cardLabel,
+.navLabel,
+.crumbRoot{
+	font-size: 10.5px;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--muted-color);
+}
+
+/* App grid: sidebar on the left, top bar and content on the right */
+.appShell{
+	display: grid;
+	grid-template-columns: 232px 1fr;
+	grid-template-rows: 52px 1fr;
+	grid-template-areas:
+		"sidebar topbar"
+		"sidebar content";
+	min-height: 100vh;
+}
+
+.appShell.sidebarClosed{
+	grid-template-columns: 1fr;
+	grid-template-areas:
+		"topbar"
+		"content";
+}
+
+.appShell.sidebarClosed #sidebar{
+	display: none;
+}
+
+/* Only exists on the phone, see the media query at the end */
+#sidebarBackdrop{
+	display: none;
+}
+
+/* Sidebar */
+#sidebar{
+	grid-area: sidebar;
+	display: flex;
+	flex-direction: column;
+	/* Sticky so it stays in place while the contacts scroll */
+	position: sticky;
+	top: 0;
+	height: 100vh;
+	padding: 6px 10px 10px;
+	background-color: var(--background-color);
+}
+
+.brand{
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 40px;
+	margin-bottom: 8px;
+	padding: 0 8px;
+}
+
+.brand strong{
+	font-weight: 700;
+}
+
+.brandIcon{
+	color: var(--impact-color);
+}
+
+.navLabel{
+	margin: 14px 8px 6px;
+}
+
+.navList{
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.navItem{
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 6px 8px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	font-size: 13px;
+	text-align: left;
+	transition: background-color 0.15s;
+}
+
+.navItem svg{
+	flex-shrink: 0;
+	color: var(--secondary-color);
+}
+
+.navItem.active{
+	border-color: var(--border-color);
+	background-color: var(--card-color);
+	box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+	font-weight: 500;
+}
+
+.navItem.active svg{
+	color: var(--impact-color);
+}
+
+.navCount{
+	margin-left: auto;
+	font-size: 11.5px;
+	font-weight: 400;
+	color: var(--muted-color);
+}
+
+#signature{
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-top: auto;
+	padding: 12px 8px 4px;
+	border-top: 1px solid var(--border-color);
+}
+
+.signatureName{
+	display: block;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.signatureText{
+	display: block;
+	font-size: 11.5px;
+	color: var(--muted-color);
+}
+
+/* Top bar */
+#topBar{
+	grid-area: topbar;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	padding: 0 12px 0 4px;
+}
+
+.sidebarClosed #topBar{
+	padding-left: 8px;
+}
+
+.iconButton{
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+	width: 30px;
+	height: 30px;
+	border-radius: 8px;
+	color: var(--secondary-color);
+	transition: background-color 0.15s, color 0.15s;
+}
+
+#breadcrumb ol{
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+#breadcrumb svg{
+	display: block;
+	color: var(--muted-color);
+}
+
+#breadcrumb [aria-current]{
+	font-size: 13px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+#searchBox{
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 260px;
+	height: 32px;
+	margin-left: auto;
+	padding: 0 6px 0 10px;
+	border: 1px solid var(--border-color);
+	border-radius: 8px;
+	background-color: var(--card-color);
+	color: var(--muted-color);
+	cursor: text;
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+#searchBox:focus-within{
+	border-color: var(--impact-color);
+	box-shadow: 0 0 0 3px var(--focus-ring-color);
+}
+
+#searchBox input{
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	border: none;
+	outline: none;
+	background: transparent;
+	font-size: 13px;
+	color: var(--primary-color);
+}
+
+#searchBox input::placeholder{
+	color: var(--muted-color);
+}
+
+kbd{
+	padding: 1px 6px;
+	border: 1px solid var(--border-color);
+	border-radius: 4px;
+	background-color: var(--panel-color);
+	font-family: inherit;
+	font-size: 11px;
+	color: var(--muted-color);
+}
+
+/* Content panel */
+#content{
+	grid-area: content;
+	min-width: 0;
+	margin: 0 8px 8px 0;
+	padding: 28px 32px;
+	border: 1px solid var(--border-color);
+	border-radius: 14px;
+	background-color: var(--panel-color);
+}
+
+.sidebarClosed #content{
+	margin-left: 8px;
+}
+
+.pageHeader{
+	margin-bottom: 20px;
+	animation: fadeIn 0.3s;
+}
+
+.pageTitle{
+	margin: 4px 0;
+	font-size: 26px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+}
+
+.pageSubtitle{
+	font-size: 13px;
+	color: var(--secondary-color);
+}
+
+/* Cards */
+.card{
+	margin-bottom: 16px;
+	padding: 16px 20px 6px;
+	border: 1px solid var(--border-color);
+	border-radius: 12px;
+	background-color: var(--card-color);
+	animation: fadeIn 0.3s;
+}
+
+.cardLabel{
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.cardCount{
+	padding: 0 7px;
+	border-radius: 999px;
+	background-color: var(--background-color);
+	letter-spacing: 0;
+	color: var(--secondary-color);
+}
+
+/* Register form */
+#contactForm{
+	display: grid;
+	grid-template-columns: repeat(3, 1fr) auto;
+	gap: 12px;
+	align-items: start;
+}
+
+.field{
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+/* Fixed height, so the three fields and the button line up */
+.field > label,
+.labelRow{
+	height: 18px;
+	line-height: 18px;
+}
+
+.labelRow{
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+label{
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--secondary-color);
+}
+
+.hint{
+	overflow: hidden;
+	font-size: 11.5px;
+	color: var(--muted-color);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#contactForm input{
+	height: 36px;
+	padding: 0 10px;
+	border: 1px solid var(--border-color);
+	border-radius: 8px;
+	background-color: var(--card-color);
+	font-size: 13px;
+	outline: none;
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+#contactForm input:focus-visible{
+	border-color: var(--impact-color);
+	box-shadow: 0 0 0 3px var(--focus-ring-color);
+}
+
+/* The red only shows up after the user leaves the field (or tries to submit) */
+#contactForm input:user-invalid{
+	border-color: var(--error-color);
+}
+
+.errorMsg{
+	display: none;
+	align-items: flex-start;
+	gap: 4px;
+	font-size: 11.5px;
+	color: var(--error-color);
+}
+
+.errorMsg svg{
+	flex-shrink: 0;
+	margin-top: 2px;
+}
+
+#contactForm input:user-invalid + .errorMsg{
+	display: flex;
+}
+
+/* Label height (18px) + the gap (6px) */
+#saveButton{
+	margin-top: 24px;
+}
+
+.primaryButton,
+.secondaryButton{
+	height: 36px;
+	padding: 0 16px;
+	border-radius: 8px;
+	font-size: 13px;
+	white-space: nowrap;
+	transition: background-color 0.15s;
+}
+
+.primaryButton{
+	background-color: var(--impact-color);
+	color: #ffffff;
+	font-weight: 600;
+}
+
+.primaryButton:disabled{
+	opacity: 0.6;
+	cursor: wait;
+}
+
+.secondaryButton{
+	border: 1px solid var(--border-color);
+	background-color: var(--card-color);
+	font-weight: 500;
+}
+
+#feedbackText{
+	min-height: 18px;
+	margin: 10px 0;
+	font-size: 12.5px;
+	color: var(--secondary-color);
+}
+
+#feedbackText.success{
+	color: var(--impact-color);
+}
+
+#feedbackText.error{
+	color: var(--error-color);
+}
+
+/* Contacts table */
+.tableWrapper{
+	margin-bottom: 4px;
+	overflow-x: auto;
+}
+
+.contactTable{
+	width: 100%;
+}
+
+.contactTable th{
+	padding: 8px 12px 8px 0;
+	border-bottom: 1px solid var(--border-color);
+	font-size: 11.5px;
+	font-weight: 500;
+	text-align: left;
+	white-space: nowrap;
+	color: var(--muted-color);
+}
+
+.contactTable td{
+	padding: 10px 12px 10px 0;
+	border-bottom: 1px solid var(--row-border-color);
+	vertical-align: middle;
+}
+
+.contactTable th:last-child,
+.contactTable td:last-child{
+	padding-right: 0;
+}
+
+.contactTable tbody tr:last-child td{
+	border-bottom: none;
+}
+
+/* 1% + nowrap makes the column only as wide as the pill */
+.statusColumn{
+	width: 1%;
+	white-space: nowrap;
+}
+
+.contactCell{
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.contactName{
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.phoneList{
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.phoneList a{
+	font-size: 12.5px;
+	font-variant-numeric: tabular-nums;
+	text-decoration: none;
+	color: var(--secondary-color);
+}
+
+.statusPill{
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background-color: #f1f1f3;
+	font-size: 11.5px;
+	font-weight: 500;
+	color: #3f3f46;
+}
+
+.statusPill::before{
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background-color: #a1a1aa;
+}
+
+.statusPill.multi{
+	background-color: var(--impact-soft-color);
+	color: var(--impact-hover-color);
+}
+
+.statusPill.multi::before{
+	background-color: var(--impact-color);
+}
+
+.emptyText{
+	padding: 24px 0 30px;
+	text-align: center;
+	font-size: 13px;
+	color: var(--secondary-color);
+}
+
+/* Avatars with initials, the tone comes from the contact id */
+.avatar{
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+}
+
+.avatarTone0{
+	background-color: #fbe9f6;
+	color: #a3127f;
+}
+
+.avatarTone1{
+	background-color: #f1e8fd;
+	color: #6d32c9;
+}
+
+.avatarTone2{
+	background-color: #fde8ee;
+	color: #b4234d;
+}
+
+.avatarTone3{
+	background-color: #f6e6f0;
+	color: #8a2468;
+}
+
+/* Popup */
+#duplicatePopup{
+	width: min(440px, calc(100vw - 32px));
+	max-height: calc(100vh - 32px);
+	margin: auto;
+	padding: 20px;
+	overflow-y: auto;
+	border: 1px solid var(--border-color);
+	border-radius: 14px;
+	background-color: var(--card-color);
+	color: var(--primary-color);
+	box-shadow: 0 24px 48px -12px rgba(24, 24, 27, 0.25);
+}
+
+#duplicatePopup[open]{
+	animation: popIn 0.2s;
+}
+
+/* Both are needed so scrolling inside the popup doesn't scroll the page behind it */
+dialog:modal{
+	overscroll-behavior: contain;
+}
+
+#duplicatePopup::backdrop{
+	overflow: hidden;
+	overscroll-behavior: contain;
+	background-color: rgba(24, 24, 27, 0.35);
+}
+
+#popupTitle{
+	margin: 4px 0 6px;
+	font-size: 18px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	overflow-wrap: anywhere;
+}
+
+.popupText{
+	margin-bottom: 16px;
+	font-size: 13px;
+	color: var(--secondary-color);
+}
+
+.popupText strong{
+	color: var(--primary-color);
+}
+
+.optionList{
+	margin-bottom: 16px;
+	overflow: hidden;
+	border: 1px solid var(--border-color);
+	border-radius: 10px;
+}
+
+.optionList li + li{
+	border-top: 1px solid var(--row-border-color);
+}
+
+.optionButton{
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 10px 12px;
+	text-align: left;
+	transition: background-color 0.15s;
+}
+
+.optionInfo{
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+}
+
+.optionName{
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.optionPhones{
+	font-size: 12px;
+	color: var(--secondary-color);
+}
+
+.optionArrow{
+	flex-shrink: 0;
+	color: var(--muted-color);
+}
+
+.popupButtons{
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+/* Animations */
+.navItem:hover:not(.active),
+.iconButton:hover,
+.optionButton:hover,
+.secondaryButton:hover{
+	background-color: var(--hover-color);
+}
+
+.iconButton:hover{
+	color: var(--primary-color);
+}
+
+.primaryButton:hover:not(:disabled){
+	background-color: var(--impact-hover-color);
+}
+
+.phoneList a:hover{
+	text-decoration: underline;
+	color: var(--impact-color);
+}
+
+button:focus-visible,
+a:focus-visible{
+	outline: 2px solid var(--impact-color);
+	outline-offset: 2px;
+}
+
+/* Inside the list, the outline goes inward, or the rounded border would cut it */
+.optionButton:focus-visible{
+	outline-offset: -2px;
+}
+
+@keyframes fadeIn{
+	from{
+		opacity: 0;
+		transform: translateY(4px);
+	}
+	to{
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes popIn{
+	from{
+		opacity: 0;
+		transform: scale(0.97);
+	}
+	to{
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+/* For people who turned off animations in the system */
+@media (prefers-reduced-motion: reduce){
+	*,
+	*::before,
+	*::after{
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/* Tablet and phone: the sidebar turns into a drawer over the page */
+@media (max-width: 800px){
+	.appShell,
+	.appShell.sidebarClosed{
+		grid-template-columns: 1fr;
+		grid-template-areas:
+			"topbar"
+			"content";
+	}
+
+	#sidebar,
+	.appShell.sidebarClosed #sidebar{
+		display: flex;
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 20;
+		width: 260px;
+		height: 100%;
+		box-shadow: 8px 0 24px rgba(24, 24, 27, 0.15);
+		transition: transform 0.2s, visibility 0.2s;
+	}
+
+	/* visibility: hidden also takes the links out of the Tab order */
+	.appShell.sidebarClosed #sidebar{
+		transform: translateX(-100%);
+		visibility: hidden;
+	}
+
+	#sidebarBackdrop{
+		display: block;
+		position: fixed;
+		inset: 0;
+		z-index: 10;
+		background-color: rgba(24, 24, 27, 0.35);
+	}
+
+	#topBar,
+	.sidebarClosed #topBar{
+		padding: 0 8px;
+	}
+
+	#content,
+	.sidebarClosed #content{
+		margin: 0 8px 8px;
+		padding: 20px 16px;
+	}
+
+	#searchBox{
+		flex: 1;
+		width: auto;
+		max-width: 260px;
+	}
+
+	#contactForm{
+		grid-template-columns: 1fr;
+	}
+
+	#saveButton{
+		margin-top: 4px;
+	}
+}
+
+@media (max-width: 520px){
+	#breadcrumb{
+		display: none;
+	}
+
+	#searchBox{
+		max-width: none;
+	}
+
+	#searchBox kbd{
+		display: none;
+	}
+
+	/* The phones already show how many there are */
+	.statusColumn{
+		display: none;
+	}
+}
