@@ -128,7 +128,7 @@ function App() {
   return (
     <>
       <header id="header">
-        <h1 className="title">Agenda Magenta</h1>
+        <h1 className="title">Agenda Unicórnio</h1>
         <p className="subtitle">
           Porque decorar telefone é coisa do século passado.
         </p>

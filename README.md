@@ -1,4 +1,4 @@
-# Agenda Magenta
+# Agenda Unicórnio
 
 Agenda de contatos feita com React e MySQL para a mini atividade de Web. Ela salva nome, sobrenome e telefone, e antes de cadastrar confere se já existe alguém com o mesmo nome. Se existir, pergunta se o telefone novo deve ir para esse contato.
 
