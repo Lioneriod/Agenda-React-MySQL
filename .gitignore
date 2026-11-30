@@ -1,13 +1,6 @@
-# Dependencies
 node_modules/
-
-# Secrets (the real .env never goes to GitHub, only the .env.example)
 .env
-
-# Build stuff
 dist/
-
-# System and editor junk
 .DS_Store
 .vscode/
 *.log
