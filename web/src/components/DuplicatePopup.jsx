@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import MagicIcon from "./MagicIcon";
 
 // Native <dialog> opened with showModal(): the browser gives us the dark backdrop,
 // Esc to close and keeps the focus inside the popup, all for free
@@ -29,7 +30,9 @@ function DuplicatePopup({ nome, telefone, duplicates, onAnswer }) {
       aria-labelledby="popupTitle"
       closedby="any"
     >
-      <h1 id="popupTitle">Opa, já conheço alguém chamado {nome}!</h1>
+      <h1 id="popupTitle">
+        <MagicIcon>🔮</MagicIcon> Opa, já conheço alguém chamado {nome}!
+      </h1>
       <p className="dramaText">
         Quer colocar o telefone <strong>{telefone}</strong> num contato que já
         existe?
@@ -45,7 +48,7 @@ function DuplicatePopup({ nome, telefone, duplicates, onAnswer }) {
               className="optionButton"
             >
               <span>
-                Sim, em{" "}
+                <MagicIcon>💖</MagicIcon> Sim, em{" "}
                 <strong>
                   {contact.nome} {contact.sobrenome}
                 </strong>
@@ -59,7 +62,7 @@ function DuplicatePopup({ nome, telefone, duplicates, onAnswer }) {
 
         <div className="popupButtons">
           <button value="new" id="newContactButton">
-            Não, é outra pessoa
+            <MagicIcon>🦄</MagicIcon> Não, é outra pessoa
           </button>
           <button value="cancel" id="cancelButton">
             Cancelar

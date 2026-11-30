@@ -20,6 +20,8 @@ import { useEffect, useState } from "react";
 import ContactForm from "./components/ContactForm";
 import ContactList from "./components/ContactList";
 import DuplicatePopup from "./components/DuplicatePopup";
+import MagicIcon from "./components/MagicIcon";
+import MagicSparkles from "./components/MagicSparkles";
 import {
   getContacts,
   findContactsByName,
@@ -127,8 +129,13 @@ function App() {
 
   return (
     <>
+      <MagicSparkles />
+
       <header id="header">
-        <h1 className="title">Agenda Unicórnio</h1>
+        <h1 className="title">
+          <MagicIcon className="titleIcon">🦄</MagicIcon> Agenda Unicórnio{" "}
+          <MagicIcon>✨</MagicIcon>
+        </h1>
         <p className="subtitle">
           Porque decorar telefone é coisa do século passado.
         </p>
@@ -145,13 +152,16 @@ function App() {
           />
           {/* role="status" makes screen readers read the message when it changes */}
           <p id="feedbackText" className={feedback.type} role="status">
+            {/* The space goes outside, inline-block eats the space inside it */}
+            {feedback.type === "success" && <MagicIcon>✨</MagicIcon>}{" "}
             {feedback.text}
           </p>
         </section>
 
         <section id="righter">
           <h2 className="sectionTitle">
-            Seus contatos <span className="counter">({contacts.length})</span>
+            <MagicIcon>💖</MagicIcon> Seus contatos{" "}
+            <span className="counter">({contacts.length})</span>
           </h2>
           <ContactList contacts={contacts} isLoading={isLoading} />
         </section>
@@ -166,7 +176,9 @@ function App() {
         />
       )}
 
-      <footer id="footer">Made with love, by Lioneriod</footer>
+      <footer id="footer">
+        Made with love, by Lioneriod <MagicIcon>🦄💖</MagicIcon>
+      </footer>
     </>
   );
 }

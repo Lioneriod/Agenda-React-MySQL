@@ -1,12 +1,18 @@
+import MagicIcon from "./MagicIcon";
+
 // The form only shows the fields, the App is the one keeping the data (controlled inputs)
 function ContactForm({ formData, onChange, onSubmit, isSaving }) {
   return (
     <form id="contactForm" onSubmit={onSubmit}>
-      <h2 className="sectionTitle">Novo contato</h2>
+      <h2 className="sectionTitle">
+        <MagicIcon>🪄</MagicIcon> Novo contato
+      </h2>
       <p className="hint">Quem é a próxima vítima?</p>
 
       <div className="field">
-        <label htmlFor="nome">Nome</label>
+        <label htmlFor="nome">
+          <MagicIcon>⭐</MagicIcon> Nome
+        </label>
         <input
           id="nome"
           name="nome"
@@ -27,7 +33,9 @@ function ContactForm({ formData, onChange, onSubmit, isSaving }) {
       </div>
 
       <div className="field">
-        <label htmlFor="sobrenome">Sobrenome</label>
+        <label htmlFor="sobrenome">
+          <MagicIcon>🌙</MagicIcon> Sobrenome
+        </label>
         <input
           id="sobrenome"
           name="sobrenome"
@@ -47,7 +55,9 @@ function ContactForm({ formData, onChange, onSubmit, isSaving }) {
       </div>
 
       <div className="field">
-        <label htmlFor="telefone">Telefone</label>
+        <label htmlFor="telefone">
+          <MagicIcon>💌</MagicIcon> Telefone
+        </label>
         {/* The hint stays above the input, so the keyboard on the phone doesn't cover it */}
         <span id="telefoneHint" className="hint">
           Ex.: (21) 98765-4321
@@ -73,6 +83,7 @@ function ContactForm({ formData, onChange, onSubmit, isSaving }) {
       </div>
 
       <button type="submit" id="saveButton" disabled={isSaving}>
+        <MagicIcon>{isSaving ? "🪄" : "✨"}</MagicIcon>{" "}
         {isSaving ? "Salvando..." : "Salvar contato"}
       </button>
     </form>

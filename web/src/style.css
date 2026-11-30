@@ -103,6 +103,41 @@ strong{
 	padding: 0 16px;
 }
 
+/* Magic icons */
+.magicIcon{
+	display: inline-block;
+	/* The emoji already have color, the title shadow would make a dark blob behind them */
+	text-shadow: none;
+}
+
+.titleIcon{
+	animation: float 3s ease-in-out infinite;
+}
+
+.emptyIcon{
+	display: block;
+	margin-bottom: 8px;
+	font-size: 3em;
+	animation: float 3s ease-in-out infinite;
+}
+
+/* Floating sparkles in the background */
+#sparkleLayer{
+	position: fixed;
+	inset: 0;
+	/* -1 puts them behind everything, but still in front of the body background */
+	z-index: -1;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.sparkle{
+	position: absolute;
+	font-size: 1.5em;
+	opacity: 0.3;
+	animation: twinkle 3s ease-in-out infinite;
+}
+
 /* Header */
 #header{
 	padding: 40px 0 32px;
@@ -299,6 +334,16 @@ input:user-invalid + .errorMsg{
 	color: #ffffff;
 	font-family: var(--title-font);
 	font-size: 1.5em;
+	/* Relative is needed to place the badge in the corner */
+	position: relative;
+}
+
+.avatarBadge{
+	position: absolute;
+	right: -6px;
+	bottom: -4px;
+	font-family: var(--primary-font);
+	font-size: 0.6em;
 }
 
 .contactInfo{
@@ -324,8 +369,9 @@ input:user-invalid + .errorMsg{
 }
 
 .phoneList a::before{
-	content: "☎ ";
-	color: var(--impact-color);
+	content: "💖 ";
+	/* The / "" is the alt text: empty, so the screen reader skips the heart */
+	content: "💖 " / "";
 }
 
 .phoneCount{
@@ -484,6 +530,28 @@ a:focus-visible{
 	}
 }
 
+@keyframes float{
+	0%,
+	100%{
+		transform: translateY(0) rotate(0deg);
+	}
+	50%{
+		transform: translateY(-6px) rotate(-6deg);
+	}
+}
+
+@keyframes twinkle{
+	0%,
+	100%{
+		opacity: 0.3;
+		transform: scale(0.8) rotate(0deg);
+	}
+	50%{
+		opacity: 0.9;
+		transform: scale(1.1) rotate(15deg);
+	}
+}
+
 @keyframes popIn{
 	from{
 		opacity: 0;
@@ -502,6 +570,8 @@ a:focus-visible{
 	*::after{
 		animation-duration: 0.01ms !important;
 		animation-delay: 0s !important;
+		/* Without this, the infinite animations would blink super fast */
+		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 	}
 }
